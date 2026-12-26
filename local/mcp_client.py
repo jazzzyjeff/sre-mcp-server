@@ -8,7 +8,7 @@ from azure_devops.config import settings
 
 async def main():
     """MCP client entry point."""
-    async with Client("main.py") as client:
+    async with Client("server.py") as client:
         # tools = await client.list_tools()
         # print("TOOLS:", tools)
 

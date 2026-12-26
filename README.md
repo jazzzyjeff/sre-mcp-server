@@ -137,7 +137,7 @@ The `local/` folder contains two scripts for testing without Claude desktop.
 Use this when building or debugging a new tool:
 
 ```bash
-uv run local/mcp_client.py
+uv run python -m local.mcp_client
 ```
 
 Calls tools directly against the MCP server and prints raw responses. Fast and deterministic.
@@ -147,7 +147,7 @@ Calls tools directly against the MCP server and prints raw responses. Fast and d
 Use this to test how Claude actually interprets and uses the tools:
 
 ```bash
-uv run local/claude_client.py
+uv run python -m local.claude_client
 ```
 
 Sends a query to Claude, which decides which tools to call, executes them via the MCP client, and returns a response. Prints each tool call so you can see what Claude is doing:
@@ -202,7 +202,7 @@ pagerduty/
 └── tools.py
 ```
 
-Register in `main.py`:
+Register in `server.py`:
 ```python
 from pagerduty.tools import register_tools as pagerduty_tools
 pagerduty_tools(mcp)
