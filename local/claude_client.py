@@ -17,12 +17,14 @@ STRICT RULES:
 - Always use tools when data is required, never guess.
 """
 
+MAX_TURNS = 10
+
 anthropic = AsyncAnthropic(api_key=settings.anthropic_api_key)
 
 
 async def run_query(query: str):
     """Claude client entry point."""
-    async with Client("main.py") as mcp_client:
+    async with Client("server.py") as mcp_client:
         mcp_tools = await mcp_client.list_tools()
         anthropic_tools: list[ToolParam] = [
             {
@@ -35,7 +37,7 @@ async def run_query(query: str):
 
         messages: list[MessageParam] = [{"role": "user", "content": query}]
 
-        while True:
+        for _ in range(MAX_TURNS):
             response = await anthropic.messages.create(
                 model="claude-sonnet-4-20250514",
                 max_tokens=1024,
@@ -50,7 +52,7 @@ async def run_query(query: str):
                 for block in response.content:
                     if hasattr(block, "text"):
                         print(block.text)
-                break
+                return
 
             if response.stop_reason == "tool_use":
                 tool_results: list[ToolResultBlockParam] = []
@@ -70,6 +72,12 @@ async def run_query(query: str):
                     )
 
                 messages.append({"role": "user", "content": tool_results})
+                continue
+
+            print(f"Stopped early: {response.stop_reason}")
+            return
+
+        print(f"Stopped after {MAX_TURNS} turns without a final answer")
 
 
 if __name__ == "__main__":
